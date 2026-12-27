@@ -1,0 +1,66 @@
+name: dispatch-copilot-starter
+
+x-app: &app
+  image: dispatch-copilot-starter-app
+  pull_policy: never
+  volumes:
+    - .:/srv
+  environment:
+    DATABASE_URL: postgresql://copilot:copilot@db:5432/copilot
+    REDIS_URL: redis://redis:6379/0
+    MCP_URL: http://mcp:8001/mcp
+    OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    MCP_SECRET: ${MCP_SECRET:-local-demo-only}
+    PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  app:
+    <<: *app
+    build: .
+    pull_policy: build
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+
+  worker:
+    <<: *app
+    command: python -m app.worker
+
+  mcp:
+    <<: *app
+    command: python -m app.ai.mcp_server
+
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "copilot"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:latest
+
+  # Лише для Linux/Windows з GPU. На Mac Ollama запускається поза Docker.
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama:

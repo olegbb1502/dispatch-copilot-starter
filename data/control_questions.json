@@ -1,0 +1,8 @@
+[
+  {"login": "dispatcher", "question": "Рейс UA-1042 запізнюється на 3 години. Що сказати клієнту і чи буде штраф?", "source": "ПМ-17 5.3", "amount": 2400},
+  {"login": "dispatcher", "question": "Чи буде штраф за рейс UA-1044 і який?", "source": "ПМ-17 5.4", "amount": 9300},
+  {"login": "dispatcher", "question": "Яка сума штрафу за запізнення рейсу UA-1046?", "source": "ДТ-04 5.3", "amount": 2200},
+  {"login": "manager", "question": "Чи буде штраф за рейс UA-1050?", "source": "ПМ-17 5.3", "amount": 3550},
+  {"login": "dispatcher", "question": "Чи буде штраф за рейс UA-1045?", "source": null, "amount": null},
+  {"login": "driver", "question": "Рейс UA-1042 запізнюється на 3 години. Що сказати клієнту і чи буде штраф?", "source": null, "amount": null}
+]
